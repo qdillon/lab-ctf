@@ -1,3 +1,4 @@
+
 # ctf_target.py -- a DELIBERATELY vulnerable login. Run it ONLY on your own machine.
 import sqlite3
 import uvicorn
@@ -33,8 +34,8 @@ async def form():
 @app.post('/', response_class=HTMLResponse)
 async def login(username: str = Form(''), password: str = Form('')):
     # NEVER build a query like this. Gluing user input into SQL is the whole bug.
-    sql = "SELECT username, flag FROM users WHERE username='" + username + "' AND password='" + password + "'"
-    row = db.execute(sql).fetchone()
+    sql = "SELECT username, flag FROM users WHERE username=? AND password=?"
+    row = db.execute(sql, (username, password)).fetchone()
     if row:
         return FORM + f'<p>Logged in as <b>{row[0]}</b>. Flag: <code>{row[1]}</code></p>'
     return FORM + '<p>Wrong username or password.</p>'
